@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent-Native CRM — Architecture</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<style>
+  body { margin:0; background:#0f1117; color:#e6e6ee; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  header { padding:28px 32px 8px; }
+  h1 { margin:0 0 4px; font-size:22px; }
+  p.sub { margin:0; color:#9aa4b2; font-size:14px; }
+  .diagram { padding:12px 24px 36px; display:flex; justify-content:center; }
+  .mermaid { width:100%; max-width:1040px; }
+  footer { padding:0 32px 28px; color:#6b7280; font-size:12px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Agent-Native CRM — Architecture</h1>
+    <p class="sub">Kanban pipeline · directory · deterministic entity resolution · agent-callable API that refuses to guess</p>
+  </header>
+  <div class="diagram">
+    <pre class="mermaid">
+flowchart LR
+    subgraph Clients
+      UI["Next.js UI<br/>Kanban board · Directory<br/>(server + client components)"]
+      AG["Headless agent<br/>(the Agent OS platform)"]
+    end
+    UI -->|drag card / add note| API["Agent API routes<br/>/api/agent/resolve-entity<br/>/api/agent/add-note<br/>/api/agent/move-deal"]
+    AG -->|tool call| API
+    API --> ER["Deterministic entity resolution<br/>1 exact · 2 punctuation-normalized · 3 trigram fuzzy"]
+    ER -->|found| DB[("Data layer<br/>in-memory demo / Postgres+RLS")]
+    ER -->|ambiguous or fuzzy| REFUSE[["HTTP 409<br/>refuse to write, confirm first"]]
+    DB --> LOG[("Append-only audit log<br/>+ trigger-written stage history")]
+    </pre>
+  </div>
+  <footer>Public edition — fictional B2B-SaaS data, no secrets. Diagram mirrors README.md.</footer>
+  <script>mermaid.initialize({ startOnLoad:true, theme:"dark", flowchart:{ curve:"basis" } });</script>
+</body>
+</html>
